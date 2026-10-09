@@ -20,7 +20,7 @@ link() {  # link <repo-relative-src> <absolute-dest>
 }
 
 echo "== brew bundle"
-if command -v brew >/dev/null; then brew bundle --quiet --file "$DIR/Brewfile" || true; else echo "  (no Homebrew, skipped)"; fi
+if command -v brew >/dev/null; then brew bundle --no-upgrade --quiet --file "$DIR/Brewfile" || true; else echo "  (no Homebrew, skipped)"; fi
 
 echo "== oh-my-zsh"
 if [ ! -d "$HOME/.oh-my-zsh" ]; then
