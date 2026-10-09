@@ -18,6 +18,8 @@ Secrets live in `~/.config/secrets/pi-env.zsh` (chmod 600, **not** in git; copy 
 tmux config is in the separate `tmux-config` repo; pi skills/extensions in `pi-skills` / `pi-extensions`.
 
 ## Setup on a machine
+Full step-by-step (incl. which keys go where): [SETUP-NEW-MAC.md](SETUP-NEW-MAC.md)
+
 ```sh
 git clone git@github.com:alaincoletta/dotfiles.git ~/dotfiles && ~/dotfiles/install.sh
 ```
