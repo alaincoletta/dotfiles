@@ -1,9 +1,14 @@
 # ~/.zshrc — shared across machines via ~/dotfiles (github.com/alaincoletta/dotfiles).
 # Machine-specific tools are guarded with [ -x ] / command -v so the same file works everywhere.
 
-# Homebrew (Apple Silicon)
-if [ -x /opt/homebrew/bin/brew ]; then
-  eval "$(/opt/homebrew/bin/brew shellenv)"
+# Homebrew (Apple Silicon) — static to avoid spawning brew on every shell
+if [ -d /opt/homebrew ]; then
+  export HOMEBREW_PREFIX="/opt/homebrew"
+  export HOMEBREW_CELLAR="/opt/homebrew/Cellar"
+  export HOMEBREW_REPOSITORY="/opt/homebrew"
+  export PATH="/opt/homebrew/bin:/opt/homebrew/sbin${PATH+:$PATH}"
+  export MANPATH="/opt/homebrew/share/man${MANPATH+:$MANPATH}:"
+  export INFOPATH="/opt/homebrew/share/info:${INFOPATH:-}"
 fi
 
 # ---- oh-my-zsh ---------------------------------------------------------------
@@ -27,15 +32,19 @@ command -v fzf >/dev/null && source <(fzf --zsh)
 command -v mise >/dev/null && eval "$(mise activate zsh)"
 command -v direnv >/dev/null && eval "$(direnv hook zsh)"
 
-# nvm (Homebrew). Note: `nvm install node` on every shell start is slow; it only runs when nvm exists.
+# NVM — lazy-load so it doesn't run (or hit the network) on every shell open.
+# nvm/node/npm/npx/yarn are stubs; real NVM loads on first use.
 export NVM_DIR="$HOME/.nvm"
-[ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && \. "/opt/homebrew/opt/nvm/nvm.sh"
-[ -s "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm" ] && \. "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm"
-if command -v nvm >/dev/null 2>&1; then
-  nvm install --silent node >/dev/null 2>&1
-  nvm alias default node >/dev/null 2>&1
-  nvm use --silent node >/dev/null 2>&1
-fi
+_load_nvm() {
+  unset -f nvm node npm npx yarn
+  [ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && source "/opt/homebrew/opt/nvm/nvm.sh"
+  [ -s "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm" ] && source "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm"
+}
+for _nvm_cmd in nvm node npm npx yarn; do
+  # shellcheck disable=SC2139
+  eval "${_nvm_cmd}() { _load_nvm; command ${_nvm_cmd} \"\$@\"; }"
+done
+unset _nvm_cmd
 
 # ---- PATH --------------------------------------------------------------------
 export PATH="$HOME/.local/bin:$PATH"
