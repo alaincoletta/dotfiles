@@ -13,6 +13,7 @@ Shell + editor setup shared across my Macs (MacBook Pro, Mac Studio). Private.
 | `ghostty/config` | `~/.config/ghostty/config` | Option-as-Alt |
 | `terminfo/xterm-ghostty.ti` | `~/.terminfo` | so `ssh` from Ghostty works on hosts without Ghostty |
 | `bin/code-sync` | `~/.local/bin/code-sync` | keeps `~/Code` repos cloned/updated on every machine from `code-repos.txt` (`code-sync --scan` here, `code-sync` elsewhere) |
+| `bin/pi-link-workers` | `~/.local/bin/pi-link-workers` | start/stop pi-link worker terminals (tmux windows) used as subagents by the addyosmani skills |
 | `Brewfile` | — | tools: fzf ripgrep fd bat jq direnv mise neovim tmux gh |
 
 Secrets live in `~/.config/secrets/pi-env.zsh` (chmod 600, **not** in git; copy with scp).

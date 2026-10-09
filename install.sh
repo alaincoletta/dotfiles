@@ -36,6 +36,7 @@ link vim/autoload/plug.vim "$HOME/.vim/autoload/plug.vim"
 link nvim/init.vim         "$HOME/.config/nvim/init.vim"
 link ghostty/config        "$HOME/.config/ghostty/config"
 link bin/code-sync         "$HOME/.local/bin/code-sync"
+link bin/pi-link-workers   "$HOME/.local/bin/pi-link-workers"
 # ~/.vim/.vimrc was the old location; ~/.vimrc is now the real file.
 [ -f "$HOME/.vim/.vimrc" ] && [ ! -L "$HOME/.vim/.vimrc" ] && mv "$HOME/.vim/.vimrc" "$HOME/.vim/.vimrc.pre-dotfiles" && echo "  moved old ~/.vim/.vimrc aside"
 

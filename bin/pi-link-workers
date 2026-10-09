@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# pi-link-workers — start (or stop) pi-link worker terminals as tmux windows, one per name.
+#
+#   pi-link-workers code-reviewer security-auditor test-engineer   # start workers in the current dir
+#   pi-link-workers --model omlx/Qwen3.8-27B-8bit tester            # pick the model for the workers
+#   pi-link-workers --list                                           # who is on the link (pi-link --status)
+#   pi-link-workers --stop                                           # close every worker window
+#
+# Workers run `pi --link-name <name>` in the same cwd. Inside tmux they become windows of the current
+# session; outside tmux they go into a session called "pi-workers" (attach with: tmux attach -t pi-workers).
+# The orchestrator (your pi) must be on the link too: start it with `pi --link-name main`
+# or run /link-connect then /link-name main in an existing session.
+# Protocol the skills use: ~/.pi/agent/skills/addyosmani/references/pi-link-delegation.md
+
+set -euo pipefail
+export TMUX_TMPDIR="${TMUX_TMPDIR:-/tmp}"
+export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
+PREFIX="lw-"            # tmux window name prefix, so --stop only touches our windows
+model=""; names=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --model) model="$2"; shift 2 ;;
+    --list)  exec pi-link --status ;;
+    --stop)
+      for t in $(tmux list-windows -a -F '#{session_name}:#{window_index} #{window_name}' 2>/dev/null | awk -v p="$PREFIX" 'index($2,p)==1{print $1}'); do
+        tmux kill-window -t "$t" && echo "closed $t"
+      done
+      exit 0 ;;
+    -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
+    *) names+=("$1"); shift ;;
+  esac
+done
+[ ${#names[@]} -gt 0 ] || { echo "usage: pi-link-workers [--model m] <name>..." >&2; exit 2; }
+
+cmd_for() { printf 'cd %q && pi --link-name %q %s' "$PWD" "$1" "${model:+--model $model}"; }
+
+if [ -n "${TMUX:-}" ]; then
+  for n in "${names[@]}"; do tmux new-window -d -n "$PREFIX$n" "$(cmd_for "$n")"; echo "started worker '$n' (window $PREFIX$n)"; done
+else
+  if tmux has-session -t pi-workers 2>/dev/null; then
+    for n in "${names[@]}"; do tmux new-window -d -t pi-workers -n "$PREFIX$n" "$(cmd_for "$n")"; echo "started worker '$n' in session pi-workers"; done
+  else
+    first="${names[0]}"; tmux new-session -d -s pi-workers -n "$PREFIX$first" "$(cmd_for "$first")"; echo "started worker '$first' in new session pi-workers"
+    for n in "${names[@]:1}"; do tmux new-window -d -t pi-workers -n "$PREFIX$n" "$(cmd_for "$n")"; echo "started worker '$n' in session pi-workers"; done
+  fi
+fi
+echo "workers need ~10 s to join; check with: pi-link-workers --list"
