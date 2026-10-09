@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# code-sync — keep ~/Code repos present and up to date on every machine, using git as the transport.
+#
+#   manifest: ~/dotfiles/code-repos.txt   (one line per repo:  <path relative to ~/Code> <origin url> <branch>)
+#
+# What it does:
+#   --scan     (re)generate the manifest from the repos found under ~/Code on THIS machine
+#              (only repos that have an 'origin' remote), then commit+push it in ~/dotfiles.
+#   (default)  pull the manifest (git pull in ~/dotfiles), then for every entry:
+#                - missing here           -> git clone into the same path
+#                - present, clean         -> git fetch + fast-forward pull
+#                - present, dirty/ahead   -> left untouched, reported (commit & push yourself)
+#   --status   like default but never clones/pulls; just reports.
+#
+# Never commits or pushes your project repos. Non-git data under ~/Code is not synced at all.
+# Private GitHub repos clone over SSH: this script sets `url.git@github.com:.insteadOf https://github.com/`
+# once per machine so https remotes in the manifest work with the machine's SSH key.
+
+set -uo pipefail
+CODE="$HOME/Code"
+MANIFEST="$HOME/dotfiles/code-repos.txt"
+export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
+mode="${1:-sync}"
+
+if [ "$mode" = "--scan" ]; then
+    cd "$CODE"
+    tmp=$(mktemp)
+    find . -maxdepth 4 -name .git -type d -prune 2>/dev/null | sed 's|/.git$||; s|^\./||' | sort | while read -r r; do
+        url=$(git -C "$r" remote get-url origin 2>/dev/null) || continue
+        br=$(git -C "$r" branch --show-current 2>/dev/null); [ -n "$br" ] || br=main
+        printf '%s\t%s\t%s\n' "$r" "$url" "$br"
+    done > "$tmp"
+    mv "$tmp" "$MANIFEST"
+    echo "manifest: $(wc -l < "$MANIFEST" | tr -d ' ') repos -> $MANIFEST"
+    cd "$HOME/dotfiles" && git add code-repos.txt && git diff --cached --quiet || {
+        git commit -qm "code-repos: scan from $(hostname -s) $(date '+%Y-%m-%d %H:%M')" && git pull -q --rebase origin main && git push -q origin main && echo "manifest pushed"
+    }
+    exit 0
+fi
+
+git config --global url."git@github.com:".insteadOf "https://github.com/" 2>/dev/null
+git -C "$HOME/dotfiles" pull -q --rebase origin main 2>/dev/null || echo "!! could not pull ~/dotfiles (manifest may be stale)"
+[ -f "$MANIFEST" ] || { echo "no manifest at $MANIFEST — run 'code-sync --scan' on a machine that has the repos" >&2; exit 1; }
+
+cloned=0; updated=0; skipped=0; failed=0; clean=0
+while IFS=$'\t' read -r r url br; do
+    [ -n "$r" ] || continue
+    dst="$CODE/$r"
+    if [ ! -d "$dst/.git" ]; then
+        [ "$mode" = "--status" ] && { echo "MISSING  $r"; skipped=$((skipped+1)); continue; }
+        mkdir -p "$(dirname "$dst")"
+        if git clone -q --branch "$br" "$url" "$dst" 2>/dev/null || git clone -q "$url" "$dst" 2>/dev/null; then
+            echo "CLONED   $r"; cloned=$((cloned+1))
+        else
+            echo "FAILED   $r  ($url)"; failed=$((failed+1))
+        fi
+        continue
+    fi
+    dirty=$(git -C "$dst" status --porcelain 2>/dev/null | wc -l | tr -d ' ')
+    git -C "$dst" fetch -q 2>/dev/null
+    ahead=$(git -C "$dst" rev-list --count @{u}..HEAD 2>/dev/null || echo 0)
+    behind=$(git -C "$dst" rev-list --count HEAD..@{u} 2>/dev/null || echo 0)
+    if [ "$dirty" != 0 ] || [ "$ahead" != 0 ]; then
+        echo "DIRTY    $r  (uncommitted: $dirty, unpushed commits: $ahead, behind: $behind)"; skipped=$((skipped+1))
+    elif [ "$behind" != 0 ]; then
+        if [ "$mode" = "--status" ]; then echo "BEHIND   $r ($behind)"; skipped=$((skipped+1))
+        elif git -C "$dst" pull -q --ff-only 2>/dev/null; then echo "UPDATED  $r (+$behind)"; updated=$((updated+1))
+        else echo "FAILED   $r  (ff pull)"; failed=$((failed+1)); fi
+    else
+        clean=$((clean+1))
+    fi
+done < "$MANIFEST"
+echo "— cloned $cloned, updated $updated, up-to-date $clean, needs attention $skipped, failed $failed"
