@@ -1,0 +1,12 @@
+# Shell / editor tooling expected by the dotfiles. Install: brew bundle --file ~/dotfiles/Brewfile
+brew "fzf"
+brew "ripgrep"
+brew "fd"
+brew "bat"
+brew "jq"
+brew "direnv"
+brew "mise"
+brew "neovim"
+brew "tmux"
+brew "reattach-to-user-namespace"
+brew "gh"

@@ -1,0 +1,5 @@
+# Ghostty config
+# Make the macOS Option key send Alt/Meta, so tmux M-… bindings work
+# (e.g. the M-a / M-b quick-jump keys in choose-tree, Alt+word-skip, etc.).
+# Tradeoff: Option no longer types accented characters (å, ø, …).
+macos-option-as-alt = true
