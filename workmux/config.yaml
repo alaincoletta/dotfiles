@@ -1,0 +1,13 @@
+# ~/.config/workmux/config.yaml  (symlink -> ~/dotfiles/workmux/config.yaml)
+# workmux: one git worktree + one tmux window per task. Full reference:
+#   workmux config reference
+nerdfont: true
+
+# Start pi instead of the default (claude).
+agent: pi
+
+# Each task window: pi on one side, a shell on the other.
+panes:
+  - command: <agent>
+    focus: true
+  - split: horizontal

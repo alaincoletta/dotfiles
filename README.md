@@ -14,7 +14,8 @@ Shell + editor setup shared across my Macs (MacBook Pro, Mac Studio, MacBook M5)
 | `terminfo/xterm-ghostty.ti` | `~/.terminfo` | so `ssh` from Ghostty works on hosts without Ghostty |
 | `bin/code-sync` | `~/.local/bin/code-sync` | keeps `~/Code` repos cloned/updated on every machine from `code-repos.txt` (`code-sync --scan` here, `code-sync` elsewhere) |
 | `bin/pi-link-workers` | `~/.local/bin/pi-link-workers` | start/stop pi-link worker terminals (tmux windows) used as subagents by the addyosmani skills |
-| `tmux/tmux.conf` | `~/.config/tmux` (M5 only) | MacBook Pro tmux-config keys/plugins + true colour, big scrollback, sessionx on `prefix w` (needs fzf, bat, zoxide), floax floating terminal on `prefix P` (menu `prefix f`); plugins in `~/.tmux/plugins` |
+| `tmux/tmux.conf` | `~/.config/tmux` (M5 only) | MacBook Pro tmux-config keys/plugins + true colour, big scrollback, sessionx on `prefix w` (needs fzf, bat, zoxide), floax floating terminal on `prefix P` (menu `prefix f`), workmux dashboard on `prefix W`; plugins in `~/.tmux/plugins` |
+| `workmux/config.yaml` | `~/.config/workmux/config.yaml` (M5 only) | workmux (`brew install raine/workmux/workmux`): one worktree + tmux window per task, pi + shell |
 | `starship/starship.toml` | `~/.config/starship.toml` (M5 only) | directory on the left, everything else on the right; Catppuccin Mocha |
 | `Brewfile` | — | tools: fzf ripgrep fd bat jq direnv mise neovim tmux gh |
 
@@ -31,6 +32,7 @@ let g:theme = 'catppuccin_mocha'
 ```sh
 ln -sfn ~/dotfiles/tmux ~/.config/tmux
 ln -sfn ~/dotfiles/starship/starship.toml ~/.config/starship.toml
+mkdir -p ~/.config/workmux && ln -sfn ~/dotfiles/workmux/config.yaml ~/.config/workmux/config.yaml
 ```
 
 ## Setup on a machine
