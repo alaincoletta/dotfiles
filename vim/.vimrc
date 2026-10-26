@@ -40,6 +40,9 @@ Plug 'dhruvasagar/vim-table-mode'
 Plug 'morhetz/gruvbox'
 Plug 'catppuccin/vim', { 'as': 'catppuccin' }
 
+" Status line with mode, file, position (lightline; configured after "Colors")
+Plug 'itchyny/lightline.vim'
+
 " Explicit Ctrl-h/j/k/l mappings below instead of the plugin defaults.
 let g:tmux_navigator_no_mappings = 1
 
@@ -85,6 +88,15 @@ try
 catch /^Vim\(\%((.*)\)\=:\)\=E185/
   colorscheme elflord  " Fallback if the scheme is not installed yet
 endtry
+
+" Status line: lightline in the same colours (Catppuccin ships a lightline scheme;
+" gruvbox machines use the built-in 'wombat'). Rounded ends need a Nerd Font glyph,
+" which Ghostty includes.
+set noshowmode  " lightline already shows the mode
+let g:lightline = {
+  \ 'colorscheme': g:theme =~# '^catppuccin' ? g:theme : 'wombat',
+  \ 'separator': { 'left': "\ue0b4", 'right': "\ue0b6" },
+  \ }
 
 " vim-table-mode: auto-enable for markdown
 let g:table_mode_corner='|'
