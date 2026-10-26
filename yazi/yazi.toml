@@ -1,0 +1,14 @@
+# yazi settings. Only overrides; defaults: https://yazi-rs.github.io/docs/configuration/yazi
+# o / Enter       = first opener in the list
+# O / Shift-Enter = menu of all openers for the file
+
+[opener]
+typora = [
+	{ run = "open -a Typora %s", desc = "Typora", for = "macos" },
+]
+
+[open]
+prepend_rules = [
+	# Markdown: nvim ($EDITOR) by default, Typora from the O menu
+	{ url = "*.{md,markdown}", use = [ "edit", "typora", "reveal" ] },
+]
