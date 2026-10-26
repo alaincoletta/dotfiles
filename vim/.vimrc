@@ -36,10 +36,11 @@ Plug 'vim-pandoc/vim-pandoc-syntax'  " Better markdown/table syntax
 " Better markdown table alignment
 Plug 'dhruvasagar/vim-table-mode'
 
-" Gruvbox colorscheme (warm, contrasty)
+" Colour schemes: gruvbox (default) and Catppuccin; see "Colors" below.
 Plug 'morhetz/gruvbox'
+Plug 'catppuccin/vim', { 'as': 'catppuccin' }
 
-" Explicit mappings below (pi's model selector moved from C-l to C-m).
+" Explicit Ctrl-h/j/k/l mappings below instead of the plugin defaults.
 let g:tmux_navigator_no_mappings = 1
 
 call plug#end()
@@ -63,12 +64,26 @@ nnoremap <leader>ff :Files<CR>
 nnoremap <leader>fs :Rg<CR>
 nnoremap <leader>fb :Buffers<CR>
 
-" Colors: Gruvbox colorscheme (warm, good contrast)
+" Colors: gruvbox by default. A machine can pick another scheme in ~/.vimrc.local
+" (not in git), e.g. the M5:  let g:theme = 'catppuccin_mocha'
+let g:theme = 'gruvbox'
+if filereadable(expand('~/.vimrc.local'))
+  execute 'source' fnameescape(expand('~/.vimrc.local'))
+endif
 set background=dark
+if g:theme =~# '^catppuccin'
+  " Catppuccin needs true colour. The t_8f/t_8b lines make that work in vim
+  " inside tmux (TERM=screen-256color); Neovim has no t_ options.
+  if !has('nvim')
+    let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
+    let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
+  endif
+  set termguicolors
+endif
 try
-  colorscheme gruvbox
+  execute 'colorscheme' g:theme
 catch /^Vim\(\%((.*)\)\=:\)\=E185/
-  colorscheme elflord  " Fallback if gruvbox not yet installed
+  colorscheme elflord  " Fallback if the scheme is not installed yet
 endtry
 
 " vim-table-mode: auto-enable for markdown
