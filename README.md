@@ -14,7 +14,7 @@ Shell + editor setup shared across my Macs (MacBook Pro, Mac Studio, MacBook M5)
 | `terminfo/xterm-ghostty.ti` | `~/.terminfo` | so `ssh` from Ghostty works on hosts without Ghostty |
 | `bin/code-sync` | `~/.local/bin/code-sync` | keeps `~/Code` repos cloned/updated on every machine from `code-repos.txt` (`code-sync --scan` here, `code-sync` elsewhere) |
 | `bin/pi-link-workers` | `~/.local/bin/pi-link-workers` | start/stop pi-link worker terminals (tmux windows) used as subagents by the addyosmani skills |
-| `tmux/tmux.conf` | `~/.config/tmux` (M5 only) | MacBook Pro tmux-config keys/plugins + true colour, big scrollback; plugins in `~/.tmux/plugins` |
+| `tmux/tmux.conf` | `~/.config/tmux` (M5 only) | MacBook Pro tmux-config keys/plugins + true colour, big scrollback, sessionx on `prefix o` (needs fzf, bat, zoxide); plugins in `~/.tmux/plugins` |
 | `starship/starship.toml` | `~/.config/starship.toml` (M5 only) | directory on the left, everything else on the right; Catppuccin Mocha |
 | `Brewfile` | — | tools: fzf ripgrep fd bat jq direnv mise neovim tmux gh |
 
