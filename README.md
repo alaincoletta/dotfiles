@@ -16,6 +16,7 @@ Shell + editor setup shared across my Macs (MacBook Pro, Mac Studio, MacBook M5)
 | `bin/pi-link-workers` | `~/.local/bin/pi-link-workers` | start/stop pi-link worker terminals (tmux windows) used as subagents by the addyosmani skills |
 | `tmux/tmux.conf` | `~/.config/tmux` (M5 only) | MacBook Pro tmux-config keys/plugins + true colour, big scrollback, sessionx on `prefix w` (needs fzf, bat, zoxide), floax floating terminal on `prefix P` (menu `prefix f`), workmux dashboard on `prefix W`; plugins in `~/.tmux/plugins` |
 | `workmux/config.yaml` | `~/.config/workmux/config.yaml` (M5 only) | workmux (`brew install raine/workmux/workmux`): one worktree + tmux window per task, pi + shell |
+| `yazi/` | `~/.config/yazi` (M5 only) | yazi file manager, Catppuccin Mocha flavor (`ya pkg install` restores it); `y` shell function in `~/.zshrc` |
 | `starship/starship.toml` | `~/.config/starship.toml` (M5 only) | directory on the left, everything else on the right; Catppuccin Mocha |
 | `Brewfile` | — | tools: fzf ripgrep fd bat jq direnv mise neovim tmux gh |
 
@@ -33,6 +34,7 @@ let g:theme = 'catppuccin_mocha'
 ln -sfn ~/dotfiles/tmux ~/.config/tmux
 ln -sfn ~/dotfiles/starship/starship.toml ~/.config/starship.toml
 mkdir -p ~/.config/workmux && ln -sfn ~/dotfiles/workmux/config.yaml ~/.config/workmux/config.yaml
+ln -sfn ~/dotfiles/yazi ~/.config/yazi && ya pkg install    # brew install yazi poppler sevenzip resvg
 ```
 
 ## Setup on a machine

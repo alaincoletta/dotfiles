@@ -1,0 +1,5 @@
+# Catppuccin Mocha, like starship, vim and the tmux popups.
+# The flavor itself is a package: `ya pkg install` restores it from package.toml.
+[flavor]
+dark  = "catppuccin-mocha"
+light = "catppuccin-mocha"
