@@ -48,3 +48,11 @@ Edit files in `~/dotfiles` (they are symlinked, so editing `~/.zshrc` edits the 
 cd ~/dotfiles && git commit -am "..." && git push      # here
 cd ~/dotfiles && git pull && ./install.sh              # on the other machine (install.sh is idempotent)
 ```
+
+### pi notifications (M5)
+`pi-notify/` builds `~/Applications/pi.app`, a tiny notifier with pi's logo as its icon.
+The pi extension `~/.pi/agent/extensions/attention-notify.ts` (pi-extensions repo) uses it to alert
+when pi waits for you or asks a question in a tmux pane you are not looking at.
+```sh
+~/dotfiles/pi-notify/build.sh     # then allow "pi" in System Settings → Notifications
+```
