@@ -73,7 +73,7 @@ endif
 set background=dark
 if g:theme =~# '^catppuccin'
   " Catppuccin needs true colour. The t_8f/t_8b lines make that work in vim
-  " inside tmux (TERM=screen-256color); Neovim has no t_ options.
+  " inside tmux (TERM=tmux-256color); Neovim has no t_ options.
   if !has('nvim')
     let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
     let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
