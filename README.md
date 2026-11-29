@@ -2,6 +2,8 @@
 
 Shell + editor setup shared across my Macs (MacBook Pro, Mac Studio, MacBook M5). Private.
 
+Key shortcuts I use most (Ghostty, tmux, zsh, yazi, workmux): [SHORTCUTS.md](SHORTCUTS.md).
+
 | Repo path | Linked to | Notes |
 |---|---|---|
 | `zsh/.zshrc` | `~/.zshrc` | oh-my-zsh, aliases (`cl`, `ls`, `python`, `bf*`, `~Z`), fzf/mise/direnv/nvm (guarded) |
